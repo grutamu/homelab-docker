@@ -280,8 +280,8 @@ services:
       - LLM_URL=http://gpu-host.calzone.zone:8090/v1
       # The bot posts flagged items here, and only DISCORD_OWNER_ID's clicks count.
       - DISCORD_BOT_TOKEN=${DISCORD_BOT_TOKEN}
-      - DISCORD_CHANNEL_ID=CHANNEL_ID_PENDING
-      - DISCORD_OWNER_ID=OWNER_ID_PENDING
+      - DISCORD_CHANNEL_ID=1579518359962386584
+      - DISCORD_OWNER_ID=161327573245231105
     # Serves nothing -- the Discord bot holds an outbound gateway connection --
     # so no Traefik labels; proxy is only for reaching the arrs by name.
     networks:
