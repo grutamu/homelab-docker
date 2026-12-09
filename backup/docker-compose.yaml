@@ -3,7 +3,6 @@ services:
     build: .
     container_name: backrest
     restart: unless-stopped
-    mem_limit: 1g
     volumes:
       - /docker-data/backrest:/data
       - backrest-cache:/cache
@@ -17,6 +16,10 @@ services:
       - XDG_CACHE_HOME=/cache
       # Keep nightly restic compression/dedup from saturating all CPU cores
       # or spilling heap into swap while Frigate/media services are running.
+      # Deliberately no hard mem_limit: backrest and its child restic process
+      # both inherit GOMEMLIMIT (plus 4 parallel DB dumps), and cAdvisor's
+      # ContainerHighMemoryUsage alert uses container_memory_usage_bytes, which
+      # counts restic's bulk kernel page cache and false-positives >80%.
       - GOMAXPROCS=2
       - GOMEMLIMIT=768MiB
       # The image defaults BACKREST_CONFIG to /config/config.json, and /config
