@@ -59,7 +59,7 @@ services:
     image: docker.io/valkey/valkey:9.2.1
     # Ephemeral cache/queue (no volume): disable periodic RDB snapshots to avoid
     # background fork CoW memory spikes and overlayfs writes.
-    command: valkey-server --save "" --appendonly no
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
     healthcheck:
       test: redis-cli ping || exit 1
     restart: always
@@ -70,26 +70,20 @@ services:
     container_name: immich_postgres
     image: ghcr.io/immich-app/postgres:16-vectorchord0.4.3-pgvectors0.2.0
     shm_size: 256mb
-    # Preserve the image's postgresql.conf (which loads vchord.so/vectors.so)
-    # while tuning SSD cost, shared memory, and sort/index buffers.
+    # Preserve the image's postgresql.ssd.conf (which loads vchord.so/vectors.so
+    # and already sets shared_buffers=512MB, work_mem=16MB,
+    # effective_io_concurrency=200, max_wal_size=5GB) while tuning index
+    # maintenance memory and planner hints.
     command:
       - postgres
       - -c
       - config_file=/etc/postgresql/postgresql.conf
-      - -c
-      - shared_buffers=256MB
-      - -c
-      - work_mem=16MB
       - -c
       - maintenance_work_mem=128MB
       - -c
       - effective_cache_size=1GB
       - -c
       - random_page_cost=1.1
-      - -c
-      - effective_io_concurrency=200
-      - -c
-      - checkpoint_completion_target=0.9
     environment:
       POSTGRES_PASSWORD: ${DB_PASSWORD}
       POSTGRES_USER: ${DB_USERNAME}
