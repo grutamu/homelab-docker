@@ -9,9 +9,8 @@ services:
       - proxy
     ports:
       - 80:80
-      - 443:443
-      # - 443:443/tcp # Uncomment if you want HTTP3
-      # - 443:443/udp # Uncomment if you want HTTP3
+      - 443:443/tcp
+      - 443:443/udp
     environment:
       CF_DNS_API_TOKEN: ${CF_DNS_API_TOKEN}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID}
@@ -28,11 +27,6 @@ services:
       - ./config/config.yml:/config.yml:ro
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.traefik.entrypoints=http"
-      - "traefik.http.routers.traefik.rule=Host(`traefik-dashboard.calzone.zone`)"
-      - "traefik.http.middlewares.traefik-https-redirect.redirectscheme.scheme=https"
-      - "traefik.http.middlewares.sslheader.headers.customrequestheaders.X-Forwarded-Proto=https"
-      - "traefik.http.routers.traefik.middlewares=traefik-https-redirect"
       - "traefik.http.routers.traefik-secure.entrypoints=https"
       - "traefik.http.routers.traefik-secure.rule=Host(`traefik-dashboard.calzone.zone`)"
       - "traefik.http.routers.traefik-secure.middlewares=pocket-id-auth@file"
