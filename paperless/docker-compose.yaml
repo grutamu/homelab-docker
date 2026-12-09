@@ -72,7 +72,7 @@ services:
       PAPERLESS_SECRET_KEY:
       PAPERLESS_TIME_ZONE: America/Chicago
       PAPERLESS_OCR_LANGUAGE: eng
-      PAPERLESS_CONSUMER_POLLING: "10"
+      PAPERLESS_CONSUMER_POLLING: "30"
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=proxy"
