@@ -299,12 +299,14 @@ deploy_parallel() {
         fi
     done
 
-    for i in "${!pids[@]}"; do
-        if ! wait "${pids[$i]}"; then
-            echo "ERROR: deploy failed for ${names[$i]}" >&2
-            rc=1
-        fi
-    done
+    if [ "${#pids[@]}" -gt 0 ]; then
+        for i in "${!pids[@]}"; do
+            if ! wait "${pids[$i]}"; then
+                echo "ERROR: deploy failed for ${names[$i]}" >&2
+                rc=1
+            fi
+        done
+    fi
 
     return "$rc"
 }

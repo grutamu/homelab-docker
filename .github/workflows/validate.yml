@@ -148,9 +148,11 @@ jobs:
             for pid in "${check_pids[@]}"; do
               wait "$pid" || RC=1
             done
-            for i in $(seq 1 "$idx"); do
-              [ -f "$check_dir/$i.out" ] && cat "$check_dir/$i.out"
-            done
+            if [ "$idx" -gt 0 ]; then
+              for i in $(seq 1 "$idx"); do
+                [ -f "$check_dir/$i.out" ] && cat "$check_dir/$i.out"
+              done
+            fi
             rm -rf "$check_dir"
           done
 
@@ -182,22 +184,27 @@ jobs:
           echo "Using promtool from prom/prometheus:$VERSION"
 
           # Paths are relative to the container's workdir, so strip the prefix.
-          TESTS=$(cd monitoring/prometheus && ls tests/*.yml 2>/dev/null || true)
+          shopt -s nullglob
+          TESTS=(monitoring/prometheus/tests/*.yml)
+          shopt -u nullglob
+          TEST_ARGS=("${TESTS[@]#monitoring/prometheus/}")
 
           # Run both `promtool check config` and `promtool test rules` inside a
           # single container create/cp/rm cycle rather than copying the tree twice.
           # docker cp rather than -v: this runner is a container talking to the
           # host's Docker daemon, and only /root/homelab-docker is bind-mounted
           # through at a shared path.
-          cmd='promtool check config prometheus.yaml'
-          if [ -n "$TESTS" ]; then
-            cmd="$cmd && promtool test rules $TESTS"
+          if [ "${#TEST_ARGS[@]}" -gt 0 ]; then
+            cid=$(docker create -w /tmp/prometheus \
+                    --entrypoint /bin/sh "prom/prometheus:$VERSION" \
+                    -ec 'promtool check config prometheus.yaml && promtool test rules "$@"' \
+                    promtool "${TEST_ARGS[@]}")
           else
             echo "::warning::no promtool unit tests found"
+            cid=$(docker create -w /tmp/prometheus \
+                    --entrypoint promtool "prom/prometheus:$VERSION" \
+                    check config prometheus.yaml)
           fi
-
-          cid=$(docker create -w /tmp/prometheus \
-                  --entrypoint /bin/sh "prom/prometheus:$VERSION" -ec "$cmd")
           trap 'docker rm -f "$cid" >/dev/null 2>&1 || true' EXIT
           docker cp monitoring/prometheus/. "$cid:/tmp/prometheus" >/dev/null
 
