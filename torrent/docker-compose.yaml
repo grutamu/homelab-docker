@@ -8,17 +8,16 @@ services:
     devices:
       - /dev/net/tun:/dev/net/tun
     environment:
-      # Provider and server selection aren't secret, so they live here; only the
-      # account credentials come from 1Password (see .env.tpl). If the provider
-      # changes, check gluetun's wiki for its env vars — some are WireGuard-only
-      # and take WIREGUARD_PRIVATE_KEY/WIREGUARD_ADDRESSES instead.
-      VPN_SERVICE_PROVIDER: privado
-      VPN_TYPE: openvpn
-      OPENVPN_USER:
-      OPENVPN_PASSWORD:
-      # Privado names it USA; "United States" fails validation and gluetun
-      # exits before connecting.
-      SERVER_COUNTRIES: USA
+      # Gluetun's built-in `privado` preset is OpenVPN-only; using WireGuard
+      # with PrivadoVPN requires `custom` with values from Privado's WireGuard
+      # config generator stored in 1Password (see .env.tpl).
+      VPN_SERVICE_PROVIDER: custom
+      VPN_TYPE: wireguard
+      WIREGUARD_PRIVATE_KEY:
+      WIREGUARD_ADDRESSES:
+      WIREGUARD_PUBLIC_KEY:
+      WIREGUARD_ENDPOINT_IP:
+      WIREGUARD_ENDPOINT_PORT:
     volumes:
       # Cached server list, so a restart doesn't have to re-download it.
       - /docker-data/gluetun:/gluetun
