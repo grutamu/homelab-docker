@@ -96,6 +96,7 @@ scrape_configs:
 
   # Blackbox: services with unauthenticated 200 endpoints
   - job_name: 'blackbox_http'
+    scrape_interval: 60s
     metrics_path: /probe
     params:
       module: [http_2xx]
@@ -117,6 +118,7 @@ scrape_configs:
 
   # Blackbox: services that return 302 (login redirect or pocket-id-auth)
   - job_name: 'blackbox_http_redirect_ok'
+    scrape_interval: 60s
     metrics_path: /probe
     params:
       module: [http_2xx_or_redirect]
