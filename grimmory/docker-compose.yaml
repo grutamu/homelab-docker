@@ -9,6 +9,9 @@ services:
     # in renovate.json, same as postgres.
     image: mariadb:11.8
     restart: unless-stopped
+    command:
+      - --max-connections=40
+      - --performance-schema=OFF
     environment:
       MARIADB_DATABASE: grimmory
       MARIADB_USER: grimmory
