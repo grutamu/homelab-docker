@@ -14,7 +14,7 @@ CNAME_TARGET  = os.environ.get("CNAME_TARGET", "docker-01.calzone.zone")
 HTTP_TIMEOUT  = 10
 
 HOST_RE        = re.compile(r'Host\(`([^`]+)`\)')
-ROUTER_RULE_RE = re.compile(r"traefik\.http\.routers\..+\.rule")
+ROUTER_RULE_RE = re.compile(r"traefik\.http\.routers\..+\.rule$")
 
 
 def session():
