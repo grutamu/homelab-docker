@@ -75,6 +75,9 @@ services:
       # Renamed from PAPERLESS_CONSUMER_POLLING in Paperless-ngx v3; consume is
       # on NFS where inotify doesn't fire, so poll every 30s.
       PAPERLESS_CONSUMER_POLLING_INTERVAL: "30"
+      PAPERLESS_TASK_WORKERS: "1"
+      PAPERLESS_THREADS_PER_WORKER: "2"
+      PAPERLESS_WEBSERVER_WORKERS: "1"
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=proxy"
