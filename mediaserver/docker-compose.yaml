@@ -5,6 +5,11 @@ services:
     restart: unless-stopped
     volumes:
       - /docker-data/sabnzbd:/config
+      # Local SSD scratch for downloading, PAR2 verification, and unpacking so
+      # random I/O stays off the TrueNAS HDD NFS share. Point SABnzbd's
+      # "Temporary Download Folder" to /incomplete-downloads; completed files
+      # still move sequentially to /media/usenet/complete for *arr hardlinks.
+      - /docker-data/sabnzbd/incomplete:/incomplete-downloads
       - nfs-media:/media
       - /etc/localtime:/etc/localtime:ro
     environment:
@@ -29,12 +34,18 @@ services:
       - /dev/dri:/dev/dri
     volumes:
       - /docker-data/plex:/config
+      # Dedicated transcode scratch directory separated from Plex's SQLite DB
+      # and metadata (can be switched to tmpfs once host RAM headroom allows).
+      # Set "Transcoder temporary directory" to /transcode in Plex settings.
+      - /docker-data/plex/transcode:/transcode
       - nfs-media:/media
       - /etc/localtime:/etc/localtime:ro
     environment:
       - PUID=1000
       - PGID=1000
-      - VERSION=latest
+      # Use the Plex build baked into the pinned image instead of downloading
+      # and reinstalling the latest .deb on every container start.
+      - VERSION=docker
     ports:
       - "32400:32400"
     networks:
