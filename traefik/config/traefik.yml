@@ -18,6 +18,10 @@ entryPoints:
           scheme: https
   https:
     address: ":443"
+    http3: {}
+    http:
+      middlewares:
+        - compress@file
     transport:
       respondingTimeouts:
         readTimeout: 600s
