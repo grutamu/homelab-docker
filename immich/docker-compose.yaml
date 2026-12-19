@@ -17,6 +17,11 @@ services:
       - "993"
     volumes:
       - nfs-photos:/usr/src/app/upload
+      # Keep hot, tiny WebP thumbnails and profile images on local SSD instead
+      # of fetching thousands of small files over NFS during timeline scrolling.
+      # Owned by 1000:1000 on the host; originals remain on TrueNAS (nfs-photos).
+      - /docker-data/immich/thumbs:/usr/src/app/upload/thumbs
+      - /docker-data/immich/profile:/usr/src/app/upload/profile
       - /etc/localtime:/etc/localtime:ro
     environment:
       DB_PASSWORD:
